@@ -1,11 +1,10 @@
 <?php
 
-namespace Tests\\Feature\\Auth;
+namespace Tests\Feature\Auth;
 
-use App\\Models\\User;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Laravel\\Sanctum\\Sanctum;
-use Tests\\TestCase;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class SanctumSetupTest extends TestCase
 {
@@ -20,13 +19,40 @@ class SanctumSetupTest extends TestCase
     {
         $user = User::factory()->create();
 
-        Sanctum::actingAs($user);
-
-        $this->getJson('/api/v1/user')
+        $this->actingAs($user)
+            ->getJson('/api/v1/user')
             ->assertOk()
             ->assertJsonPath('data.email', $user->email)
             ->assertJsonPath('data.name', $user->name)
             ->assertJsonMissingPath('data.password')
             ->assertJsonMissingPath('data.remember_token');
+    }
+
+    public function test_invalid_bearer_token_is_rejected(): void
+    {
+        $this->withToken('not-a-real-token')
+            ->getJson('/api/v1/user')
+            ->assertUnauthorized();
+    }
+
+    public function test_cors_allows_the_frontend_origin_with_credentials(): void
+    {
+        $origin = config('cors.allowed_origins')[0];
+
+        $this->withHeaders([
+            'Origin' => $origin,
+            'Access-Control-Request-Method' => 'GET',
+        ])->options('/api/v1/user')
+            ->assertHeader('Access-Control-Allow-Origin', $origin)
+            ->assertHeader('Access-Control-Allow-Credentials', 'true');
+    }
+
+    public function test_cors_does_not_allow_other_origins(): void
+    {
+        $this->withHeaders([
+            'Origin' => 'https://evil.example',
+            'Access-Control-Request-Method' => 'GET',
+        ])->options('/api/v1/user')
+            ->assertHeaderMissing('Access-Control-Allow-Origin');
     }
 }
