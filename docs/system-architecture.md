@@ -143,7 +143,7 @@ A production email provider and delivery configuration must be selected later wi
 
 ## 7. API communication conventions
 
-- Use a versioned API prefix such as `/api/v1` if the team agrees.
+- All application API routes use the confirmed versioned prefix `/api/v1`.
 - Exchange JSON for ordinary API requests and responses.
 - Use multipart form data for CV uploads.
 - Use standard HTTP methods: GET, POST, PATCH/PUT, DELETE.
@@ -192,7 +192,11 @@ A production deployment will need:
 
 The actual hosting provider and deployment topology are not selected in this document.
 
-## 10. Confirmed architecture decision and remaining questions
+## 10. Confirmed architecture decisions and remaining questions
+
+### API versioning decision
+
+The API prefix is **`/api/v1`**. Laravel routes are grouped under the `v1` prefix in `backend/routes/api.php`; future breaking API changes should use a new versioned prefix.
 
 ### Authentication decision
 
@@ -205,7 +209,6 @@ HireHub uses **Laravel Sanctum cookie-based SPA authentication** for its first-p
 3. Which production email provider will be used?
 4. Will notifications be sent synchronously at first, or should a queue worker be configured?
 5. What are the team's module ownership and code-review responsibilities?
-6. Will the API prefix be `/api/v1`?
 
 ## 11. Day 4 completion checklist
 
