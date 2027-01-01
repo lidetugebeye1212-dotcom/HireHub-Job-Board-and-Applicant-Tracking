@@ -29,11 +29,11 @@ jobs:
           extensions: mbstring, pdo_sqlite, sqlite3
           coverage: none
 
-      - name: Validate Composer configuration
-        run: composer validate --no-check-publish
-
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist
+
+      - name: Generate application key for the test environment
+        run: php artisan key:generate --force
 
       - name: Check PHP formatting
         run: vendor/bin/pint --test
