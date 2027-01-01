@@ -20,7 +20,7 @@ HireHub is a job board and applicant tracking system designed to help companies 
 HireHub-Job-Board-and-Applicant-Tracking/
 ├── backend/       # Laravel API
 ├── frontend/      # React + Vite application
-├── docs/          # Requirements, workflows, ERD and architecture
+├── docs/          # Requirements, workflows, ERD, architecture and API planning
 └── .github/       # Pull request template and CI workflows
 ```
 
@@ -30,6 +30,7 @@ HireHub-Job-Board-and-Applicant-Tracking/
 - [User roles and workflows](docs/user-roles-and-workflows.md)
 - [Database ERD](docs/database-erd.md)
 - [System architecture](docs/system-architecture.md)
+- [API planning — Week 1, Day 5](docs/api-planning.md)
 
 ## Local development
 
