@@ -7,30 +7,33 @@ Laravel 12 API backend for the HireHub job board and applicant tracking system.
 - PHP 8.2+
 - Composer 2
 - MySQL 8+
-- Node.js is not required to run this API backend.
+
+Node.js and npm are used only for the separate React frontend; they are not required to install, test, or run this backend API.
 
 ## Setup
 
 From the repository root:
 
 ```powershell
-cd backend
+Set-Location backend
 composer install
 Copy-Item .env.example .env
 php artisan key:generate
 ```
 
+On macOS/Linux, use `cd backend` and `cp .env.example .env` instead of the PowerShell commands.
+
 Create a MySQL database named `hirehub`. Update `.env` with the correct database credentials.
 
 Run migrations:
 
-```powershell
+```sh
 php artisan migrate
 ```
 
 Start the API server:
 
-```powershell
+```sh
 php artisan serve
 ```
 
@@ -42,14 +45,15 @@ HireHub uses **Laravel Sanctum cookie-based SPA authentication** for its first-p
 
 ## Tests and formatting
 
-```powershell
+```sh
+composer validate --strict
 vendor/bin/pint --test
 php artisan test
 ```
 
 Format changed PHP files with:
 
-```powershell
+```sh
 vendor/bin/pint
 ```
 
