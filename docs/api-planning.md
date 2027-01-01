@@ -57,6 +57,7 @@ The production domain is not yet selected. Replace the placeholder only after de
 - Use explicit action endpoints for workflow transitions that are not ordinary field updates, such as `/applications/{application}/status`.
 - Use query parameters for filtering, sorting, and pagination.
 - Use route-model binding only with authorization policies; finding a record is not proof that the requester may access it.
+- The `{job}` URL parameter refers to the `job_postings` table and a `JobPosting` model: bind it explicitly (`Route::model('job', JobPosting::class)`) and do not create a model named `Job`, which is easily confused with Laravel queue jobs.
 
 ## 4. Authentication and session handling
 
@@ -82,6 +83,8 @@ The frontend must send requests with credentials enabled. The configured fronten
 | POST | `/auth/logout` | Authenticated | End the current session |
 | GET | `/auth/me` | Authenticated | Return the current user and permitted roles |
 
+The code currently provides this as `GET /api/v1/user`. Rename that route to `/auth/me` and update its tests in the authentication endpoints pull request, before the frontend depends on it.
+
 Registration is candidate registration in the initial proposal. Recruiter onboarding and company membership must follow the company approval process; public registration must not grant recruiter or administrator privileges.
 
 Password reset and email verification endpoints should be added only after the team confirms the required account lifecycle and mail workflow.
@@ -95,8 +98,7 @@ The tables below describe the proposed first-release API. “Candidate”, “Re
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
 | GET | `/candidate/profile` | Candidate | Read own profile |
-| PUT | `/candidate/profile` | Candidate | Create or replace own profile fields |
-| PATCH | `/candidate/profile` | Candidate | Partially update own profile |
+| PATCH | `/candidate/profile` | Candidate | Create or update own profile fields |
 | POST | `/candidate/cv` | Candidate | Upload or replace own CV |
 | GET | `/candidate/cv` | Candidate | Get CV metadata |
 | GET | `/candidate/cv/download` | Candidate | Download own CV through an authorized response |
@@ -128,8 +130,7 @@ The exact company onboarding and membership-invitation process is still to be co
 | GET | `/recruiter/jobs` | Authorized Recruiter | List jobs for an authorized company |
 | POST | `/recruiter/jobs` | Authorized Recruiter | Create a draft job |
 | GET | `/recruiter/jobs/{job}` | Authorized Recruiter | Read an owned/authorized job |
-| PUT | `/recruiter/jobs/{job}` | Authorized Recruiter | Replace editable job fields |
-| PATCH | `/recruiter/jobs/{job}` | Authorized Recruiter | Partially update editable job fields |
+| PATCH | `/recruiter/jobs/{job}` | Authorized Recruiter | Update editable job fields |
 | POST | `/recruiter/jobs/{job}/publish` | Authorized Recruiter | Publish a valid draft |
 | POST | `/recruiter/jobs/{job}/close` | Authorized Recruiter | Close a job |
 | GET | `/jobs/{job}/questions` | Public, if job is visible | Read application questions |
@@ -184,6 +185,25 @@ An interviewer must only access assigned applications. Before submitting their o
 | PATCH | `/notifications/{notification}/read` | Notification owner | Mark own notification as read |
 
 Email delivery is a backend side effect. API responses must not expose mail credentials or internal delivery configuration. Notification delivery logs and retention need a team decision.
+
+### 5.7 Candidate data access and deletion (FR-10)
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/candidate/data-export` | Candidate | Download own data |
+| POST | `/candidate/deletion-request` | Candidate | Request deletion of own data |
+
+Both endpoints act only on the authenticated candidate. Permanent deletion must not be implemented until the retention rules are agreed (see Section 12).
+
+### 5.8 Platform administration (FR-11)
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/admin/users` | Administrator | List user accounts |
+| PATCH | `/admin/users/{user}` | Administrator | Suspend an account or change its roles |
+| GET | `/admin/audit-logs` | Administrator | Read the audit log of important actions |
+
+Company approval endpoints are listed in Section 5.2. Administrative changes that affect important records must be recorded in the audit log. The audit log storage is not yet part of the database design and must be added before implementation.
 
 ## 6. Request and response conventions
 
@@ -382,6 +402,7 @@ Use Laravel feature tests for API behavior and authorization. Use the frontend A
 10. What password reset and email verification behavior is required for the first release?
 11. Which notification events are delivered by email, and what notification history should candidates see?
 12. What are the approved pagination defaults and maximum page size?
+13. What happens to a candidate's applications, evaluations, and history when the account is deleted, and what must be retained for legal or audit reasons?
 
 ## 13. Day 5 completion checklist
 
