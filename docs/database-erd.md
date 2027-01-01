@@ -28,7 +28,7 @@ This is a proposed logical design. Confirm the open questions in Section 8 befor
 | companies | Employer/company profile and approval state |
 | company_memberships | Connects users to companies and defines their company-level permissions |
 | candidate_profiles | Candidate's professional profile and private CV metadata |
-| jobs | Job posts owned by a company |
+| job_postings | Job posts owned by a company |
 | job_questions | Questions configured for a particular job |
 | applications | Candidate's application to a job |
 | application_answers | Candidate's answers to job-specific questions |
