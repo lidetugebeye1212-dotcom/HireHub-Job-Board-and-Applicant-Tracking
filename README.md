@@ -42,20 +42,36 @@ HireHub-Job-Board-and-Applicant-Tracking/
 
 ### Backend
 
-Open a terminal in the repository root:
+From the repository root, run:
 
+**PowerShell**
 ```powershell
-cd backend
+Set-Location backend
 composer install
 Copy-Item .env.example .env
 php artisan key:generate
 ```
 
+**macOS / Linux (POSIX shell)**
+```sh
+cd backend
+composer install
+cp .env.example .env
+php artisan key:generate
+```
+
 Create a MySQL database named `hirehub`, then configure the database credentials in `backend/.env`.
 
-Run the migrations and start Laravel:
+Run migrations and start Laravel:
 
+**PowerShell**
 ```powershell
+php artisan migrate
+php artisan serve
+```
+
+**macOS / Linux**
+```sh
 php artisan migrate
 php artisan serve
 ```
@@ -66,10 +82,19 @@ The API is available at `http://localhost:8000`.
 
 Open a second terminal from the repository root:
 
+**PowerShell**
 ```powershell
-cd frontend
+Set-Location frontend
 npm ci
 Copy-Item .env.example .env
+npm run dev
+```
+
+**macOS / Linux**
+```sh
+cd frontend
+npm ci
+cp .env.example .env
 npm run dev
 ```
 
@@ -85,7 +110,9 @@ Configure Laravel's local SMTP settings to use Mailpit. Do not use real candidat
 
 From `backend/`:
 
-```powershell
+**PowerShell and POSIX shell**
+```sh
+composer validate --strict
 composer install
 vendor/bin/pint --test
 php artisan test
@@ -93,7 +120,8 @@ php artisan test
 
 From `frontend/`:
 
-```powershell
+**PowerShell and POSIX shell**
+```sh
 npm ci
 npm run lint
 npm run build
@@ -118,4 +146,4 @@ Use synthetic data only. Never commit `.env` files, passwords, API keys, real ca
 
 ## License
 
-This repository is an internship project and is **proprietary**. No permission is granted to copy, redistribute, or use the source code outside the project without written authorization from the project owner and relevant project stakeholders.
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for the full text.
