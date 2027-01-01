@@ -1,16 +1,37 @@
-# React + Vite
+# HireHub Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 and Vite frontend for the HireHub job board and applicant tracking system.
 
-Currently, two official plugins are available:
+## Requirements
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 20 or later (Node 22.12+ recommended for the current Vite toolchain)
+- npm
 
-## React Compiler
+## Setup
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+From this directory:
 
-## Expanding the Oxlint configuration
+```powershell
+npm ci
+Copy-Item .env.example .env
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+The Vite development server runs at `http://localhost:5173`.
+
+## Environment
+
+`VITE_API_URL` is the optional public API base URL. In local development, the Vite proxy forwards `/api` and `/sanctum` to Laravel, so this value can remain empty.
+
+Every `VITE_*` value is included in the browser bundle. Never put passwords, tokens, private keys, or other secrets in frontend environment variables.
+
+## Quality checks
+
+```powershell
+npm run lint
+npm run build
+```
+
+## Authentication architecture
+
+The planned first-party authentication uses Laravel Sanctum cookie-based SPA authentication. Do not store bearer tokens, passwords, or user objects in browser localStorage or sessionStorage. The API client and authentication flows are being added in a separate change.
