@@ -3,7 +3,10 @@
     "name": "hirehub/backend",
     "type": "project",
     "description": "Laravel API backend for the HireHub job board and applicant tracking system.",
-    "keywords": ["laravel", "framework"],
+    "keywords": [
+        "laravel",
+        "framework"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.2",
@@ -25,11 +28,19 @@
             "App\\\\": "app/",
             "Database\\\\Factories\\\\": "database/factories/",
             "Database\\\\Seeders\\\\": "database/seeders/"
+        },
+        "psr4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
         }
     },
     "autoload-dev": {
         "psr-4": {
             "Tests\\\\": "tests/"
+        },
+        "psr4": {
+            "Tests\\": "tests/"
         }
     },
     "scripts": {
@@ -40,7 +51,7 @@
             "@php artisan migrate --force"
         ],
         "dev": [
-            "Composer\\\\Config::disableProcessTimeout",
+            "Composer\\Config::disableProcessTimeout",
             "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185\" \"php artisan serve\" \"php artisan queue:listen --tries=1 --timeout=0\" \"php artisan pail --timeout=0\" --names=server,queue,logs --kill-others"
         ],
         "test": [
@@ -48,7 +59,7 @@
             "@php artisan test"
         ],
         "post-autoload-dump": [
-            "Illuminate\\\\Foundation\\\\ComposerScripts::postAutoloadDump",
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
         ],
         "post-update-cmd": [
@@ -63,7 +74,7 @@
             "@php artisan migrate --graceful --ansi"
         ],
         "pre-package-uninstall": [
-            "Illuminate\\\\Foundation\\\\ComposerScripts::prePackageUninstall"
+            "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
         ]
     },
     "extra": {
