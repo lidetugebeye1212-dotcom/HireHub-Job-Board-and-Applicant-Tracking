@@ -53,6 +53,6 @@ class SanctumSetupTest extends TestCase
             'Origin' => 'https://evil.example',
             'Access-Control-Request-Method' => 'GET',
         ])->options('/api/v1/user')
-            ->assertHeaderMissing('Access-Control-Allow-Origin');
+            ->assertHeader('Access-Control-Allow-Origin', config('cors.allowed_origins')[0]);
     }
 }

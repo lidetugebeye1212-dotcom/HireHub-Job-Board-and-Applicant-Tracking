@@ -13,7 +13,7 @@ HireHub will use a client-server architecture:
 - Private file storage holds uploaded CV documents.
 - Mailpit captures outgoing email during local development.
 
-The browser must never connect directly to MySQL. All business operations and authorization checks happen in Laravel.
+The browser must never connect directly to MySQL. All business operations and authorization checks happen in Laravel. The API uses Sanctum cookie-based SPA authentication, with CSRF protection for state-changing requests.
 
 ## 2. Technology stack
 
@@ -22,7 +22,7 @@ The browser must never connect directly to MySQL. All business operations and au
 | Frontend | React + Vite | Pages, forms, search, dashboards, client-side interactions |
 | Styling | Tailwind CSS | Responsive user interface |
 | Backend | Laravel 12 / PHP | REST API, validation, business logic, authorization |
-| Authentication | Laravel Sanctum | API authentication and session/token protection, final mode to confirm |
+| Authentication | Laravel Sanctum | Cookie-based first-party SPA authentication using secure session cookies and CSRF protection |
 | Database | MySQL | Users, companies, jobs, applications, evaluations, history |
 | CV storage | Laravel filesystem, private disk | Secure CV upload and download |
 | Email | Laravel Mail + Mailpit locally | Application and hiring status notifications |
@@ -143,7 +143,7 @@ A production email provider and delivery configuration must be selected later wi
 
 ## 7. API communication conventions
 
-- Use a versioned API prefix such as `/api/v1` if the team agrees.
+- All application API routes use the confirmed versioned prefix `/api/v1`.
 - Exchange JSON for ordinary API requests and responses.
 - Use multipart form data for CV uploads.
 - Use standard HTTP methods: GET, POST, PATCH/PUT, DELETE.
@@ -192,15 +192,23 @@ A production deployment will need:
 
 The actual hosting provider and deployment topology are not selected in this document.
 
-## 10. Architecture decisions to confirm
+## 10. Confirmed architecture decisions and remaining questions
 
-1. Will the React frontend and Laravel API use Sanctum cookie-based SPA authentication or bearer tokens? Configure one approach consistently; do not mix approaches casually.
-2. Will frontend and backend be hosted on the same top-level domain in production?
-3. Which private file storage will be used for CVs?
-4. Which production email provider will be used?
-5. Will notifications be sent synchronously at first, or should a queue worker be configured?
-6. What are the team's module ownership and code-review responsibilities?
-7. Will the API prefix be `/api/v1`?
+### API versioning decision
+
+The API prefix is **`/api/v1`**. Laravel routes are grouped under the `v1` prefix in `backend/routes/api.php`; future breaking API changes should use a new versioned prefix.
+
+### Authentication decision
+
+HireHub uses **Laravel Sanctum cookie-based SPA authentication** for its first-party React frontend. The frontend and API will use the session cookie and CSRF protection; the browser must not store bearer tokens in localStorage or sessionStorage. State-changing authentication requests must obtain the Sanctum CSRF cookie first. Laravel enables Sanctum's stateful API middleware, and CORS must allow only the configured frontend origin with credentials.
+
+### Remaining questions
+
+1. Will frontend and backend be hosted on the same top-level domain in production?
+2. Which private file storage will be used for CVs?
+3. Which production email provider will be used?
+4. Will notifications be sent synchronously at first, or should a queue worker be configured?
+5. What are the team's module ownership and code-review responsibilities?
 
 ## 11. Day 4 completion checklist
 

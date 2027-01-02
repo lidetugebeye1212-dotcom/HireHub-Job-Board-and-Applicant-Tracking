@@ -28,7 +28,7 @@ This is a proposed logical design. Confirm the open questions in Section 8 befor
 | companies | Employer/company profile and approval state |
 | company_memberships | Connects users to companies and defines their company-level permissions |
 | candidate_profiles | Candidate's professional profile and private CV metadata |
-| jobs | Job posts owned by a company |
+| job_postings | Job posts owned by a company |
 | job_questions | Questions configured for a particular job |
 | applications | Candidate's application to a job |
 | application_answers | Candidate's answers to job-specific questions |
@@ -98,7 +98,7 @@ Types below are logical MySQL-oriented suggestions. Exact lengths, indexes, and 
 - cv_size_bytes — nullable BIGINT
 - created_at, updated_at
 
-### jobs
+### job_postings
 - id — BIGINT, primary key
 - company_id — FK to companies.id
 - created_by — FK to users.id
@@ -119,7 +119,7 @@ Types below are logical MySQL-oriented suggestions. Exact lengths, indexes, and 
 
 ### job_questions
 - id — BIGINT, primary key
-- job_id — FK to jobs.id
+- job_posting_id — FK to job_postings.id
 - question_text — TEXT
 - question_type — approved type such as text or long_text
 - is_required — BOOLEAN
@@ -128,12 +128,12 @@ Types below are logical MySQL-oriented suggestions. Exact lengths, indexes, and 
 
 ### applications
 - id — BIGINT, primary key
-- job_id — FK to jobs.id
+- job_posting_id — FK to job_postings.id
 - candidate_id — FK to users.id
 - status — new, review, interview, offer, or refused
 - applied_at — timestamp
 - created_at, updated_at
-- Unique constraint: (job_id, candidate_id)
+- Unique constraint: (job_posting_id, candidate_id)
 
 ### application_answers
 - id — BIGINT, primary key
@@ -206,10 +206,10 @@ erDiagram
     USERS ||--o{ COMPANY_MEMBERSHIPS : joins
     COMPANIES ||--o{ COMPANY_MEMBERSHIPS : has
     USERS ||--o| CANDIDATE_PROFILES : owns
-    COMPANIES ||--o{ JOBS : publishes
-    USERS ||--o{ JOBS : creates
-    JOBS ||--o{ JOB_QUESTIONS : defines
-    JOBS ||--o{ APPLICATIONS : receives
+    COMPANIES ||--o{ JOB_POSTINGS : publishes
+    USERS ||--o{ JOB_POSTINGS : creates
+    JOB_POSTINGS ||--o{ JOB_QUESTIONS : defines
+    JOB_POSTINGS ||--o{ APPLICATIONS : receives
     USERS ||--o{ APPLICATIONS : submits
     APPLICATIONS ||--o{ APPLICATION_ANSWERS : contains
     JOB_QUESTIONS ||--o{ APPLICATION_ANSWERS : answered_by
@@ -232,7 +232,7 @@ erDiagram
 4. A company can publish many jobs; each job belongs to exactly one company.
 5. A job can define many questions.
 6. A candidate can submit many applications, and a job can receive many applications.
-7. A candidate can apply only once to a particular job: enforce UNIQUE(job_id, candidate_id) in the database.
+7. A candidate can apply only once to a particular job: enforce UNIQUE(job_posting_id, candidate_id) in the database.
 8. Each application answer must refer to a question belonging to the same job as the application. Enforce this in backend validation and consider a database-safe design during implementation.
 9. Every status transition creates an application_status_history record in the same database transaction as the application update.
 10. Company members may access only records belonging to companies where they have the required active membership and permission. Enforce this on the server for every request.
@@ -258,7 +258,7 @@ Whenever status changes, save:
 ## 7. Data integrity, security, and privacy
 
 - Use foreign keys and appropriate indexes for all relationship columns.
-- Use unique constraints for email, user-role pairs, company membership pairs, candidate profile user_id, application (job_id, candidate_id), and evaluation uniqueness.
+- Use unique constraints for email, user-role pairs, company membership pairs, candidate profile user_id, application (job_posting_id, candidate_id), and evaluation uniqueness.
 - Hash passwords using Laravel's supported password hashing.
 - Validate salary ranges (salary_min must not exceed salary_max) and evaluation score limits in backend validation.
 - Authorize access on the backend; hiding a button in React is not security.
