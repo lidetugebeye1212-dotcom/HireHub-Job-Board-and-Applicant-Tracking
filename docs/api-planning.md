@@ -82,6 +82,7 @@ The frontend must send requests with credentials enabled. The configured fronten
 | POST | `/auth/login` | Public | Start an authenticated session |
 | POST | `/auth/logout` | Authenticated | End the current session |
 | GET | `/auth/me` | Authenticated | Return the current user and permitted roles |
+| PATCH | `/auth/me` | Authenticated | Update the signed-in user's own name |
 
 The code currently provides this as `GET /api/v1/user`. Rename that route to `/auth/me` and update its tests in the authentication endpoints pull request, before the frontend depends on it.
 

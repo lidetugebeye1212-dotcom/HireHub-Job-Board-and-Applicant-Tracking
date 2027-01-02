@@ -36,11 +36,12 @@ These are planning wireframes, not final visual designs. Colors, typography, ico
 |---|---|---|---|
 | / | Home | Explain HireHub and direct visitors to job search or sign-in | Public |
 | /jobs | Job listing | Search and filter published jobs | Public |
+| /jobs/:jobId/apply | Apply for job | Answer job questions, confirm CV, submit application | Candidate |
 | /jobs/:jobId | Job details | Read a published job and application information | Public |
 | /login | Sign in | Authenticate an existing user | Public |
 | /register | Candidate registration | Create a candidate account | Public |
 | /unauthorized | Access denied | Explain unavailable access | Public |
-| /companies/register | Company registration | Submit a company for approval and view its status | Signed-in user |
+| * | Not found | Explain that the page does not exist and link back to Home | Public |
 | /notifications | Notifications | View own notifications and mark them as read | Signed-in user |
 
 Public registration creates a candidate account only. A public form must not grant recruiter or administrator privileges.
@@ -68,6 +69,10 @@ Public registration creates a candidate account only. A public form must not gra
 | /recruiter/jobs/:jobId/applications | Job applicants | Review applications for one authorized job |
 | /recruiter/applications/:applicationId | Application review | Review permitted candidate information and update status |
 | /recruiter/company | Company profile | View or edit company information according to membership permission |
+| /recruiter/company/new | Register company | Submit a company registration request (any signed-in user) |
+| /recruiter/company/members | Company members | List, add, and deactivate members, if approved |
+
+While a company is **pending**, show a status banner and hide job creation and publishing. While it is **rejected**, show the review note and hide the same actions. Resubmission depends on open decision 3 in Section 12.
 
 Recruiter pages must be scoped to active company membership. If multi-company membership is approved, a company switcher may be shown; Laravel must still verify membership on every request.
 
@@ -153,27 +158,27 @@ Primary behavior:
 +------------------------------------------------------------------+
 | Find jobs                                                        |
 | [ Search keywords                         ] [ Search ]           |
-| [ Country       v ] [ City       ] [ Type       v ] [ Remote v ] |
-| [ Skill         ] [ Min salary ] [ Max salary ] [ Currency v ]  |
 +----------------------+-------------------------------------------+
-| Filters              | Results                         Sort [ v ]|
+| Filters              | Results                   Sort [ v ]      |
 | Employment type      | +---------------------------------------+ |
-| [ ] Full-time        | | Job title                 Company      | |
-| [ ] Part-time        | | Location | Type | Published date       | |
-| [ ] Contract         | | Short description                       | |
-|                      | | [ View details ]                        | |
-| Location             | +---------------------------------------+ |
-| [ Country       v ]  | +---------------------------------------+ |
-| [ City             ] | | Job title                 Company      | |
-|                      | | Location | Type | Published date       | |
-|                      | | Short description                       | |
-|                      | | [ View details ]                        | |
+| [ ] Full-time        | | Job title                 Company     | |
+| [ ] Part-time        | | Location | Type | Published date      | |
+| [ ] Contract         | | Short description                     | |
+| Country [       v ]  | | [ View details ]                      | |
+| City    [         ]  | +---------------------------------------+ |
+| [ ] Remote           | +---------------------------------------+ |
+| Skill   [         ]  | | Job title                 Company     | |
+| Salary min [      ]  | | Location | Type | Published date      | |
+| Salary max [      ]  | | Short description                     | |
+| Currency [      v ]  | | [ View details ]                      | |
 |                      | +---------------------------------------+ |
 |                      |              [ 1 ] [ 2 ] [ Next ]         |
 +----------------------+-------------------------------------------+
 ~~~
 
 Primary behavior:
+- All filters live in the sidebar, which becomes a collapsible panel on mobile.
+- Sort options are Newest first (default) and Oldest first, using `sort=-published_at` and `sort=published_at`.
 - Search, filters, sorting, and pagination use only supported API query parameters.
 - Only published, open, non-expired jobs appear.
 - A no-results state explains how to broaden the search.
@@ -202,6 +207,29 @@ Primary behavior:
 ~~~
 
 The Apply action requires a signed-in candidate. A visitor is directed to sign-in. The page must clearly communicate when a job is no longer accepting applications and must not expose recruiter-only information.
+
+#### Apply for job
+
+~~~text
++------------------------------------------------------------------+
+| [Back to job]                                                    |
+| Apply: Backend Developer | Company name | Deadline: [date]       |
++------------------------------------------------------------------+
+| Question 1 *      [________________________________]             |
+| Question 2        [________________________________]             |
+| Current CV: [filename]                       [ Manage CV ]       |
+|                                  [ Cancel ] [ Submit application ] |
++------------------------------------------------------------------+
+~~~
+
+Required questions are marked with `*`. The page handles these cases:
+
+| Case | Behavior |
+|---|---|
+| Visitor not signed in | Go to sign-in, then return to this page |
+| Candidate has no CV | Link to CV management; whether a CV is mandatory must be confirmed |
+| Job closed or past deadline | Explain that applications are closed and disable submission |
+| Already applied (409) | Explain this and link to the existing applications list |
 
 ### 5.4 Candidate dashboard
 
@@ -233,12 +261,12 @@ Show only the signed-in candidate's profile and applications. Profile completene
 | Candidate Portal > My profile                                    |
 +------------------------------------------------------------------+
 | Professional profile                                             |
-| Full name       [________________________________]               |
+| Full name       [name, read-only]  Edit in Account settings      |
 | Headline        [________________________________]               |
 | Phone           [________________________________]               |
 | Summary         [________________________________]               |
 | Skills          [________________________________]               |
-| Experience      [________________________________]               |
+| Experience summary [_____________________________]               |
 |                                      [ Cancel ] [ Save profile ] |
 +------------------------------------------------------------------+
 | CV document                                                      |
@@ -403,8 +431,9 @@ Show only the signed-in user's notifications, with an empty state when there are
 |---|---|---|
 | Candidate registration | Name, email, password, confirmation | Required fields, unique valid email, password policy; server assigns candidate role |
 | Login | Email, password | Required fields, generic failure message, backend rate limiting |
-| Candidate profile | Headline, phone, summary, skills, experience | Backend length/format rules; own profile only |
+| Candidate profile | Headline, phone, summary, skills, experience summary (name is read-only) | Backend length/format rules; own profile only |
 | CV upload | File | Approved type and size; private storage; clear upload errors |
+| Account settings | Name | Required; updates the signed-in user only |
 | Job search | Keyword, skill, country, city, remote, employment type, salary range, currency | Supported filters; preserve filters across pagination |
 | Company registration | Name, description, website, country | Name and country required, valid website; one submission at a time |
 | Job create/edit | Title, description, requirements, skills, location, remote, type, salary, deadline | Required fields, salary minimum not greater than maximum, valid deadline |
@@ -453,6 +482,7 @@ Use semantic HTML and native form behavior where possible. Shared components mus
 | Forbidden (403) | Show access-denied message without exposing protected data |
 | Not found (404) | Show a not-found page or resource message |
 | Conflict (409) | Explain duplicate/conflicting action and refresh relevant data |
+| Too many requests (429) | Explain there were too many attempts and when to try again; keep form values; do not retry automatically |
 | Server/network error | Show safe message and retry; never expose stack traces |
 | File upload in progress | Show progress and prevent duplicate uploads |
 | Session expired | Explain sign-in is required; protect unsaved work where practical |
@@ -472,10 +502,15 @@ The paths below follow the proposed [API planning document](./api-planning.md). 
 | Candidate profile | GET/PATCH /api/v1/candidate/profile |
 | Candidate CV | POST/GET/DELETE /api/v1/candidate/cv and authorized download endpoint |
 | Candidate applications | GET /api/v1/candidate/applications |
+| Candidate application details | GET /api/v1/candidate/applications/{application} and GET /api/v1/applications/{application}/history |
+| Candidate dashboard | Built from the candidate profile and applications list endpoints |
+| Account settings | PATCH /api/v1/auth/me, GET /api/v1/candidate/data-export, POST /api/v1/candidate/deletion-request |
+| Interviewer assignment by recruiter | POST /api/v1/applications/{application}/interviewer-assignments |
+| Company members | GET/POST /api/v1/companies/{company}/members and PATCH /api/v1/companies/{company}/members/{member} |
 | Submit application | POST /api/v1/jobs/{job}/applications |
 | Recruiter jobs | GET/POST /api/v1/recruiter/jobs and GET/PATCH /api/v1/recruiter/jobs/{job} |
 | Recruiter job actions | Publish, close, and job-question endpoints from the API plan |
-| Recruiter applications | GET /api/v1/recruiter/applications and application detail/status endpoints |
+| Recruiter applications | GET /api/v1/recruiter/applications, GET /api/v1/recruiter/applications/{application}, PATCH /api/v1/applications/{application}/status |
 | Interviewer assignments | GET /api/v1/interviewer/assignments and assignment detail |
 | Interview evaluation | Evaluation create/read endpoints from the API plan |
 | Company administration | GET /api/v1/admin/companies and company approval endpoint |
@@ -483,7 +518,7 @@ The paths below follow the proposed [API planning document](./api-planning.md). 
 | Recruiter dashboard | GET /api/v1/recruiter/dashboard |
 | Admin dashboard | GET /api/v1/admin/dashboard |
 | Admin audit log | GET /api/v1/admin/audit-logs |
-| Admin user management | GET/PATCH /api/v1/admin/users |
+| Admin user management | GET /api/v1/admin/users and PATCH /api/v1/admin/users/{user} |
 | Notifications | GET /api/v1/notifications and mark-as-read endpoint |
 
 For Sanctum SPA authentication, use credentialed requests and obtain the CSRF cookie before state-changing authentication requests. Do not store bearer tokens in localStorage or sessionStorage.
