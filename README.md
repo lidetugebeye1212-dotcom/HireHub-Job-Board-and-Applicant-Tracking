@@ -31,7 +31,6 @@ HireHub-Job-Board-and-Applicant-Tracking/
 - [Database ERD](docs/database-erd.md)
 - [System architecture](docs/system-architecture.md)
 - [API planning — Week 1, Day 5](docs/api-planning.md)
-- [Screen planning and wireframes — Week 1, Day 6](docs/screen-planning-and-wireframes.md)
 
 ## Local development
 
