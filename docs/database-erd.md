@@ -29,6 +29,7 @@ This is a proposed logical design. Confirm the open questions in Section 8 befor
 | company_memberships | Connects users to companies and defines their company-level permissions |
 | candidate_profiles | Candidate's professional profile and private CV metadata |
 | job_postings | Job posts owned by a company |
+| job_skills | Skills required by a particular job |
 | job_questions | Questions configured for a particular job |
 | applications | Candidate's application to a job |
 | application_answers | Candidate's answers to job-specific questions |
@@ -38,6 +39,7 @@ This is a proposed logical design. Confirm the open questions in Section 8 befor
 | interview_evaluations | One submitted evaluation for an interviewer assignment |
 | evaluation_scores | Score and written reason for each evaluation criterion |
 | notifications | Records notification events and delivery state, if email tracking is implemented |
+| audit_logs | Records important administrative actions |
 
 ## 3. Entity attributes
 
@@ -116,6 +118,14 @@ Types below are logical MySQL-oriented suggestions. Exact lengths, indexes, and 
 - published_at — nullable timestamp
 - application_deadline — nullable timestamp
 - created_at, updated_at
+
+### job_skills
+- id — BIGINT, primary key
+- job_posting_id — FK to job_postings.id
+- name — VARCHAR (stored trimmed and lowercase)
+- created_at, updated_at
+- Unique constraint: (job_posting_id, name)
+- Index: name, for skill search
 
 ### job_questions
 - id — BIGINT, primary key
@@ -197,6 +207,16 @@ Types below are logical MySQL-oriented suggestions. Exact lengths, indexes, and 
 - failure_reason — nullable TEXT
 - created_at, updated_at
 
+### audit_logs
+- id — BIGINT, primary key
+- actor_id — nullable FK to users.id
+- action — VARCHAR (for example company.approved or user.suspended)
+- subject_type — VARCHAR
+- subject_id — BIGINT
+- changes — nullable JSON (no passwords, secrets, or CV contents)
+- created_at
+- Entries are append-only: the application does not update or delete them
+
 ## 4. ER diagram
 
 ```mermaid
@@ -208,6 +228,7 @@ erDiagram
     USERS ||--o| CANDIDATE_PROFILES : owns
     COMPANIES ||--o{ JOB_POSTINGS : publishes
     USERS ||--o{ JOB_POSTINGS : creates
+    JOB_POSTINGS ||--o{ JOB_SKILLS : requires
     JOB_POSTINGS ||--o{ JOB_QUESTIONS : defines
     JOB_POSTINGS ||--o{ APPLICATIONS : receives
     USERS ||--o{ APPLICATIONS : submits
@@ -222,6 +243,7 @@ erDiagram
     EVALUATION_CRITERIA ||--o{ EVALUATION_SCORES : scored_by
     USERS ||--o{ NOTIFICATIONS : receives
     APPLICATIONS ||--o{ NOTIFICATIONS : relates_to
+    USERS |o--o{ AUDIT_LOGS : performs
 ```
 
 ## 5. Important relationships and constraints
@@ -238,6 +260,8 @@ erDiagram
 10. Company members may access only records belonging to companies where they have the required active membership and permission. Enforce this on the server for every request.
 11. Interviewers may access only applications assigned to them. Do not expose another interviewer's evaluation before the approved visibility point.
 12. Store CVs in private file storage. The database stores the storage key and metadata, not a publicly accessible file URL.
+13. A job can require many skills; each skill name appears only once per job.
+14. Important administrative actions create an audit_logs entry in the same database transaction as the change.
 
 ## 6. Application lifecycle
 
@@ -276,7 +300,7 @@ Whenever status changes, save:
 5. Should candidates be able to replace their CV, and must old CV versions be retained?
 6. What should account deletion do to applications and status history?
 7. Should notification delivery logs be retained, and for how long?
-8. Are skills stored as simple profile text for the first release, or as normalized skills and candidate/job skill relations?
+8. Job skills are proposed as job_skills rows. Should candidate profile skills stay as simple text for the first release, and how long should audit log entries be retained?
 
 ## 9. Day 3 completion checklist
 
