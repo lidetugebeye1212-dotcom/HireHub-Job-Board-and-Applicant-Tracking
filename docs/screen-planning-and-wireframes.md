@@ -40,6 +40,8 @@ These are planning wireframes, not final visual designs. Colors, typography, ico
 | /login | Sign in | Authenticate an existing user | Public |
 | /register | Candidate registration | Create a candidate account | Public |
 | /unauthorized | Access denied | Explain unavailable access | Public |
+| /companies/register | Company registration | Submit a company for approval and view its status | Signed-in user |
+| /notifications | Notifications | View own notifications and mark them as read | Signed-in user |
 
 Public registration creates a candidate account only. A public form must not grant recruiter or administrator privileges.
 
@@ -152,6 +154,7 @@ Primary behavior:
 | Find jobs                                                        |
 | [ Search keywords                         ] [ Search ]           |
 | [ Country       v ] [ City       ] [ Type       v ] [ Remote v ] |
+| [ Skill         ] [ Min salary ] [ Max salary ] [ Currency v ]  |
 +----------------------+-------------------------------------------+
 | Filters              | Results                         Sort [ v ]|
 | Employment type      | +---------------------------------------+ |
@@ -280,6 +283,7 @@ Dashboard counts must come from authorized company data. Omit metrics not suppli
 | Title             [________________________________]             |
 | Description       [________________________________]             |
 | Requirements      [________________________________]             |
+| Required skills   [________________________________] [ Add ]     |
 | Country           [________________] City [________________]     |
 | Employment type   [ v ]       Remote? [ ]                         |
 | Salary minimum    [________]  Salary maximum [________]           |
@@ -361,6 +365,38 @@ Show only assignments belonging to the signed-in interviewer. Use approved crite
 
 Approval and rejection require administrator permission and confirmation. Show the result only after server confirmation. Rejection-note requirements follow the approved workflow.
 
+### 5.11 Company registration
+
+~~~text
++------------------------------------------------------------------+
+| HireHub                              Notifications      Account  |
++------------------------------------------------------------------+
+| Register your company                                            |
+| Company name      [________________________________]             |
+| Description       [________________________________]             |
+| Website           [________________________________]             |
+| Country           [________________________________]             |
+|                                      [ Cancel ] [ Submit ]       |
++------------------------------------------------------------------+
+| Request status: Pending | Approved | Rejected                    |
++------------------------------------------------------------------+
+~~~
+
+The person must be signed in. After submission, show the pending status. Recruiter navigation appears only after an administrator approves the company. Resubmission after rejection depends on the onboarding decision in Section 12.
+
+### 5.12 Notifications
+
+~~~text
++------------------------------------------------------------------+
+| Notifications                                                    |
++------------------------------------------------------------------+
+| (new)  Application status changed          [date] [ Mark read ]  |
+|        Interview assignment                [date]                |
++------------------------------------------------------------------+
+~~~
+
+Show only the signed-in user's notifications, with an empty state when there are none.
+
 ## 6. Form and field planning
 
 | Screen/form | Fields | Main validation and behavior |
@@ -369,8 +405,9 @@ Approval and rejection require administrator permission and confirmation. Show t
 | Login | Email, password | Required fields, generic failure message, backend rate limiting |
 | Candidate profile | Headline, phone, summary, skills, experience | Backend length/format rules; own profile only |
 | CV upload | File | Approved type and size; private storage; clear upload errors |
-| Job search | Keyword, country, city, remote, employment type | Supported filters; preserve filters across pagination |
-| Job create/edit | Title, description, requirements, location, remote, type, salary, deadline | Required fields, salary minimum not greater than maximum, valid deadline |
+| Job search | Keyword, skill, country, city, remote, employment type, salary range, currency | Supported filters; preserve filters across pagination |
+| Company registration | Name, description, website, country | Name and country required, valid website; one submission at a time |
+| Job create/edit | Title, description, requirements, skills, location, remote, type, salary, deadline | Required fields, salary minimum not greater than maximum, valid deadline |
 | Job questions | Text, type, required flag, order | Supported types; question belongs to selected job |
 | Job application | Required questions and CV selection/confirmation | Job open; required answers present; duplicate prevented |
 | Application status | New status, optional note | Server validates permission and transition |
@@ -442,6 +479,10 @@ The paths below follow the proposed [API planning document](./api-planning.md). 
 | Interviewer assignments | GET /api/v1/interviewer/assignments and assignment detail |
 | Interview evaluation | Evaluation create/read endpoints from the API plan |
 | Company administration | GET /api/v1/admin/companies and company approval endpoint |
+| Company registration and profile | POST /api/v1/companies and GET/PATCH /api/v1/companies/{company} |
+| Recruiter dashboard | GET /api/v1/recruiter/dashboard |
+| Admin dashboard | GET /api/v1/admin/dashboard |
+| Admin audit log | GET /api/v1/admin/audit-logs |
 | Admin user management | GET/PATCH /api/v1/admin/users |
 | Notifications | GET /api/v1/notifications and mark-as-read endpoint |
 

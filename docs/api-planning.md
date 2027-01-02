@@ -110,6 +110,8 @@ CV upload must validate file type, size, and content; use private storage; gener
 
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
+| GET | `/recruiter/dashboard` | Authorized Recruiter | Job and application counts for an authorized company |
+| GET | `/admin/dashboard` | Administrator | Pending company requests and platform counts |
 | POST | `/companies` | Authenticated company representative | Submit a company registration request |
 | GET | `/companies/{company}` | Authorized company member; Administrator | Read permitted company details |
 | PATCH | `/companies/{company}` | Authorized company administrator | Update permitted company details |
@@ -118,6 +120,8 @@ CV upload must validate file type, size, and content; use private storage; gener
 | PATCH | `/companies/{company}/members/{member}` | Authorized company administrator | Change membership role or active state |
 | GET | `/admin/companies` | Administrator | List company requests |
 | PATCH | `/admin/companies/{company}/approval` | Administrator | Approve or reject a company |
+
+A company request also creates a membership for the person who submits it, so they can read its status. Recruiter features stay disabled until approval. `GET /auth/me` returns the user's company memberships.
 
 The exact company onboarding and membership-invitation process is still to be confirmed. A company with pending or rejected approval must not publish jobs.
 
@@ -203,7 +207,7 @@ Both endpoints act only on the authenticated candidate. Permanent deletion must 
 | PATCH | `/admin/users/{user}` | Administrator | Suspend an account or change its roles |
 | GET | `/admin/audit-logs` | Administrator | Read the audit log of important actions |
 
-Company approval endpoints are listed in Section 5.2. Administrative changes that affect important records must be recorded in the audit log. The audit log storage is not yet part of the database design and must be added before implementation.
+Company approval endpoints are listed in Section 5.2. Administrative changes that affect important records must be recorded in the audit log. Entries are stored in the `audit_logs` table described in the database design.
 
 ## 6. Request and response conventions
 
@@ -319,10 +323,15 @@ Proposed query parameters:
 | `city` | Filter by city | `city=Addis%20Ababa` |
 | `remote` | Filter remote jobs | `remote=true` |
 | `employment_type` | Filter employment type | `employment_type=full_time` |
-| `salary_min` | Minimum salary filter when salary is public | `salary_min=10000` |
+| `skill` | Filter by required skill; repeat as `skill[]` to match any of several | `skill=laravel` |
+| `salary_min` | Lowest wanted salary, when salary is public | `salary_min=10000` |
+| `salary_max` | Highest wanted salary, when salary is public | `salary_max=30000` |
+| `currency` | Required with either salary filter | `currency=ETB` |
 | `page` | Page number | `page=1` |
 | `per_page` | Page size, with a server-side maximum | `per_page=15` |
 | `sort` | Approved sort field/direction | `sort=-published_at` |
+
+A job matches a salary filter when its salary range overlaps the requested range in the same currency. Jobs without salary information are left out when a salary filter is used. Job create and update requests accept a `skills` list, and job responses return it.
 
 Only explicitly supported filter and sort fields may be accepted. Never pass raw client-provided sort columns into SQL. The server should enforce a reasonable maximum page size (proposed maximum: 100).
 
